@@ -1,138 +1,130 @@
-# Attendance Management System
+# Automatic Attendance System
 
-A Flask-based web application for managing student attendance with role-based access control (Admin, Teacher, Student).
+A Flask attendance application with role-based access for administrators, teachers, and students. It supports student registration, photo uploads, face-embedding comparison, attendance marking, and attendance reports.
 
 ## Features
 
-- **User Authentication**: Secure login and registration system
-- **Role-Based Access Control**: Different dashboards for Admin, Teacher, and Student
-- **Student Management**: View and manage student attendance records
-- **Teacher Dashboard**: Record and manage attendance
-- **Admin Panel**: User management and system reports
-- **Database**: SQLite database for data persistence
-- **Responsive UI**: Modern, responsive web interface
-
-## Project Structure
-
-```
-attendance_app/
-├── app.py                 # Flask application factory
-├── config.py              # Configuration management
-├── extensions.py          # Flask extensions (db, login_manager)
-│
-├── models/
-│   └── user.py            # User model with roles
-│
-├── auth/
-│   ├── routes.py          # Authentication routes
-│   ├── forms.py           # Login/Register forms
-│   └── utils.py           # Authentication utilities
-│
-├── student/
-│   └── routes.py          # Student dashboard routes
-│
-├── teacher/
-│   └── routes.py          # Teacher dashboard routes
-│
-├── admin/
-│   └── routes.py          # Admin dashboard routes
-│
-├── templates/
-│   ├── base.html          # Base template
-│   ├── login.html         # Login page
-│   ├── register.html      # Registration page
-│   ├── student/
-│   │   ├── dashboard.html
-│   │   └── attendance.html
-│   ├── teacher/
-│   │   ├── dashboard.html
-│   │   └── attendance_records.html
-│   └── admin/
-│       ├── dashboard.html
-│       ├── users.html
-│       └── reports.html
-│
-└── static/                # Static files (CSS, JS, images)
-```
-
-## Installation
-
-1. **Clone the repository**
-   ```bash
-   cd attendance_app
-   ```
-
-2. **Create a virtual environment**
-   ```bash
-   python -m venv venv
-   source venv/Scripts/activate  # On Windows
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Set environment variables**
-   ```bash
-   # Create .env file with necessary configurations
-   FLASK_APP=attendance_app/app.py
-   FLASK_ENV=development
-   SECRET_KEY=your-secret-key-here
-   ```
-
-5. **Initialize the database**
-   ```bash
-   python
-   >>> from attendance_app.app import create_app
-   >>> app = create_app()
-   >>> with app.app_context():
-   ...     from attendance_app.extensions import db
-   ...     db.create_all()
-   ```
-
-## Usage
-
-1. **Run the application**
-   ```bash
-   python -m attendance_app.app
-   # OR
-   flask run
-   ```
-
-2. **Access the application**
-   - Open your browser and navigate to `http://localhost:5000`
-   - Create a new account or login with existing credentials
-
-3. **Default Roles**
-   - **Admin**: Full system access, user management, reports
-   - **Teacher**: Manage attendance for students
-   - **Student**: View own attendance records
+- Secure login, logout, and registration
+- Admin, teacher, and student dashboards
+- Teacher-managed student registration
+- Photo and face-embedding storage
+- Manual and camera-based attendance marking
+- Daily and monthly attendance records
+- CSV report export
+- SQLite development database
 
 ## Requirements
 
-- Python 3.7+
-- Flask 2.3+
-- Flask-SQLAlchemy
-- Flask-Login
-- Flask-WTF
-- WTForms
+- Python 3.10 or newer
+- Packages listed in `requirements.txt`
+- Camera access on a supported browser for live attendance capture
 
-See `requirements.txt` for complete dependencies.
+## Install
+
+On Windows, install dependencies for the selected Python interpreter:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Do not use a virtual environment unless it is intentionally selected in VS Code. The project currently runs with the system Python configured in Pylance.
+
+## Run
+
+From the project root:
+
+```powershell
+python -m attendance_app.app
+```
+
+Open:
+
+```text
+http://127.0.0.1:5000/auth/login
+```
+
+## Database
+
+The development database is configured in `attendance_app/core/settings.py` and uses SQLite.
+
+Create or update tables:
+
+```powershell
+python -c "from attendance_app.app import create_app; app=create_app('development'); app.app_context().push(); from attendance_app.core.extensions import db; db.create_all(); print('Database ready')"
+```
+
+Reset all users, students, photos, and attendance records:
+
+```powershell
+python -c "from attendance_app.app import create_app; app=create_app('development'); app.app_context().push(); from attendance_app.core.extensions import db; db.drop_all(); db.create_all(); print('Database reset')"
+```
+
+The reset operation deletes all application data. Uploaded files in `attendance_app/static/uploads/` should also be cleared separately if they are no longer needed.
+
+## Project Structure
+
+```text
+attendance_app/
+├── app.py                  # Flask application factory
+├── core/                   # Settings and shared Flask extensions
+├── authentication/         # Login, registration, forms, role guards
+├── database/               # SQLAlchemy models
+├── face_processing/        # Photo upload and face matching helpers
+├── admin_portal/           # Admin routes
+├── teacher_portal/         # Teacher routes
+├── student_portal/         # Student routes
+├── templates/              # Jinja HTML templates
+└── static/uploads/         # Captured and registered photos
+
+tools/                      # Database setup and debugging utilities
+scripts/                    # Local run instructions
+```
+
+## Main Routes
+
+- `/auth/login` — login
+- `/auth/register` — account registration
+- `/auth/logout` — logout
+- `/admin/dashboard` — admin dashboard
+- `/teacher/dashboard` — teacher dashboard
+- `/teacher/register-student` — register a student
+- `/teacher/mark-attendance` — mark attendance
+- `/teacher/attendance-records` — attendance records
+- `/student/dashboard` — student dashboard
+- `/student/attendance` — student attendance history
+
+## Maintenance Tools
+
+Run database setup:
+
+```powershell
+python tools/setup_db.py
+```
+
+Reset the database:
+
+```powershell
+python tools/setup_db.py --reset
+```
+
+Debug stored student embeddings:
+
+```powershell
+python tools/debug_students.py
+```
+
+Test face embedding behavior:
+
+```powershell
+python tools/test_embedding.py
+```
 
 ## Configuration
 
-Configuration is managed through `config.py`:
-- **Development**: Debug mode enabled, local SQLite database
-- **Production**: Debug disabled, requires external database
-- **Testing**: In-memory database for tests
+Configuration classes are in `attendance_app/core/settings.py`:
 
-Update environment variables in `.env` file for different configurations.
+- `development` — local SQLite database and debug mode
+- `production` — production settings
+- `testing` — in-memory SQLite database
 
-## License
-
-MIT License
-
-## Support
-
-For issues or questions, please create an issue in the repository.
+Use environment variables such as `SECRET_KEY` and `DATABASE_URL` when needed.

@@ -1,0 +1,5 @@
+Start the app:
+python -m attendance_app.app
+
+Open:
+http://127.0.0.1:5000/auth/login

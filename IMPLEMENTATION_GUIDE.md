@@ -94,65 +94,54 @@ This document outlines all the features implemented based on the attendance syst
 
 ## Project Structure
 
-```
+```text
 attendance_app/
-├── app.py                          # Flask app factory
-├── config.py                       # Configuration
-├── extensions.py                   # Flask extensions
-├── models/
-│   ├── user.py                    # User, Student, Attendance models
-├── auth/
-│   ├── routes.py                  # Auth routes
-│   ├── forms.py                   # Login/Register forms
-│   ├── utils.py                   # Auth utilities & decorators
-├── teacher/
-│   └── routes.py                  # Teacher routes (mark attendance, etc.)
-├── utils/
-│   └── photo.py                   # Photo handling utilities
-├── templates/
-│   ├── base.html                  # Base template
-│   ├── login.html
-│   ├── register.html
-│   ├── teacher/
-│   │   ├── dashboard.html         # Teacher home screen
-│   │   ├── mark_attendance.html   # Photo capture interface
-│   │   ├── attendance_records.html # Attendance table/dashboard
-│   │   └── register_student.html  # Student registration
-│   └── static/
-│       └── uploads/               # Uploaded photos
+├── app.py                  # Flask application factory
+├── core/                   # Environment settings and shared extensions
+├── authentication/         # Login, registration, forms, role authorization
+├── database/               # SQLAlchemy data models
+├── face_processing/        # Photo upload and face matching utilities
+├── admin_portal/           # Administrator routes and views
+├── teacher_portal/         # Teacher routes and attendance views
+├── student_portal/         # Student routes and attendance views
+├── templates/              # Jinja templates
+└── static/uploads/         # Registered and captured photos
+
+tools/                      # Database setup and debugging utilities
+scripts/                    # Local run instructions
 ```
 
 ## Setup Instructions
 
-### 1. **Install Dependencies**
-```bash
-pip install -r requirements.txt
+### Install Dependencies
+
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-### 2. **Initialize Database**
-```bash
-# Basic initialization
-python setup_db.py
+### Initialize or Reset Database
 
-# With test data
-python setup_db.py --test
+Create tables:
 
-# Reset database (WARNING: Deletes all data)
-python setup_db.py --reset
+```powershell
+python tools/setup_db.py
 ```
 
-### 3. **Run the Application**
-```bash
+Reset all database tables:
+
+```powershell
+python tools/setup_db.py --reset
+```
+
+The reset process asks for confirmation and removes all existing users, students, photos, and attendance records.
+
+### Run the Application
+
+```powershell
 python -m attendance_app.app
 ```
-The application will be available at `http://localhost:5000`
 
-### 4. **Test Credentials (if using --test flag)**
-```
-Admin:    admin / admin123
-Teacher:  teacher1 / teacher123
-Student:  student1 / student123
-```
+The application is available at `http://127.0.0.1:5000/auth/login`.
 
 ## API Endpoints
 
@@ -205,8 +194,8 @@ Student:  student1 / student123
    pip install deepface
    ```
 
-2. **Update `utils/photo.py`**
-   - Replace `match_faces()` function with real face matching
+2. **Update `attendance_app/face_processing/photo.py`**
+   - Replace `match_faces()` with real face matching
    - Replace `extract_face_embedding()` with real embedding extraction
 
 3. **Add SSL/HTTPS Support**
@@ -285,5 +274,5 @@ For more details on specific components:
 
 ---
 
-**Last Updated**: May 18, 2026
-**Status**: Core features implemented, ready for face recognition integration
+**Last Updated**: March 15, 2027
+**Status**: Updated setup instructions; clarified production steps

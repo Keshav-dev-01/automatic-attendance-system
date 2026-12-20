@@ -1,8 +1,10 @@
+"""Application entry point and Flask application factory."""
+
 import os
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, redirect, url_for
 from flask_login import current_user
-from .config import config
-from .extensions import db, login_manager
+from .core.settings import config
+from .core.extensions import db, login_manager
 
 def create_app(config_name=None):
     """Application factory"""
@@ -20,10 +22,10 @@ def create_app(config_name=None):
     login_manager.login_message_category = 'info'
     
     # Register blueprints
-    from .auth.routes import auth_bp
-    from .student.routes import student_bp
-    from .teacher.routes import teacher_bp
-    from .admin.routes import admin_bp
+    from .authentication.routes import auth_bp
+    from .student_portal.routes import student_bp
+    from .teacher_portal.routes import teacher_bp
+    from .admin_portal.routes import admin_bp
     
     app.register_blueprint(auth_bp)
     app.register_blueprint(student_bp)
